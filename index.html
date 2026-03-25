@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Англи Хэл ЭЕШ-2026 Бэлтгэл</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2563eb',
+                        secondary: '#4f46e5',
+                        correct: '#16a34a',
+                        incorrect: '#dc2626',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Helvetica Neue', Arial, sans-serif; background-color: #f3f4f6; }
+        .fade-in { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .option-btn { transition: all 0.2s ease; }
+        .option-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+    </style>
+</head>
+<body class="text-gray-800 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-10">
+        <div class="max-w-4xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <i class="fas fa-graduation-cap text-3xl text-primary"></i>
+                <div>
+                    <h1 class="text-xl font-bold text-gray-900">ЭЕШ 2026 - Англи хэл</h1>
+                    <p class="text-xs text-gray-500">Интерактив сорил (30 даалгавар)</p>
+                </div>
+            </div>
+            <div id="progress-container" class="hidden text-right border-l pl-4 border-gray-200">
+                <div class="text-sm font-semibold text-gray-600">Ахиц</div>
+                <div class="text-lg font-bold text-primary"><span id="current-q-num">1</span> / 30</div>
+            </div>
+        </div>
+        <!-- Progress Bar -->
+        <div id="progress-bar-bg" class="h-1 bg-gray-200 hidden">
+            <div id="progress-bar" class="h-1 bg-primary w-0 transition-all duration-300"></div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-4xl mx-auto w-full px-4 py-8 relative">
+        
+        <!-- Start Screen -->
+        <div id="start-screen" class="bg-white rounded-2xl shadow-lg p-8 text-center fade-in">
+            <div class="w-24 h-24 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                <i class="fas fa-book-open text-4xl text-primary"></i>
+            </div>
+            <h2 class="text-3xl font-bold mb-4">Блюпринт 2026 стандартын сорил</h2>
+            <p class="text-gray-600 mb-6 max-w-2xl mx-auto leading-relaxed">
+                Энэхүү сорил нь Боловсролын Үнэлгээний Төвийн 2026 оны Англи хэлний хичээлийн шинэчилсэн блюпринтийн дагуу бэлтгэгдсэн 30 асуулттай.
+            </p>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                <div class="bg-blue-50 p-4 rounded-xl border border-blue-100">
+                    <div class="font-bold text-blue-700 text-xl mb-1">38%</div>
+                    <div class="text-sm text-blue-600">Хэлний хэрэглээ</div>
+                </div>
+                <div class="bg-green-50 p-4 rounded-xl border border-green-100">
+                    <div class="font-bold text-green-700 text-xl mb-1">32%</div>
+                    <div class="text-sm text-green-600">Үгийн сан</div>
+                </div>
+                <div class="bg-yellow-50 p-4 rounded-xl border border-yellow-100">
+                    <div class="font-bold text-yellow-700 text-xl mb-1">10%</div>
+                    <div class="text-sm text-yellow-600">Харилцан яриа</div>
+                </div>
+                <div class="bg-purple-50 p-4 rounded-xl border border-purple-100">
+                    <div class="font-bold text-purple-700 text-xl mb-1">20%</div>
+                    <div class="text-sm text-purple-600">Уншиж ойлгох</div>
+                </div>
+            </div>
+
+            <div class="bg-gray-50 rounded-lg p-4 mb-8 text-sm text-gray-600 text-left flex items-start gap-3">
+                <i class="fas fa-info-circle text-primary mt-1"></i>
+                <div>
+                    <strong>Заавар:</strong> Асуулт бүрд 4 сонголт өгөгдөнө. Сонголтоо хийсний дараа зөв/буруу эсэх болон <strong>дэлгэрэнгүй тайлбар</strong> шууд гарч ирнэ. Олсон оноогоо шалгалтын төгсгөлд хараарай.
+                </div>
+            </div>
+
+            <button onclick="startTest()" class="bg-primary hover:bg-secondary text-white font-bold py-3 px-8 rounded-full shadow-lg hover:shadow-xl transition-all text-lg">
+                Шалгалт эхлэх <i class="fas fa-arrow-right ml-2"></i>
+            </button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="hidden fade-in">
+            <!-- Category Badge -->
+            <div class="mb-4 flex items-center gap-2">
+                <span id="category-badge" class="px-3 py-1 text-sm font-semibold rounded-full bg-gray-200 text-gray-700">Category</span>
+                <span id="difficulty-badge" class="px-3 py-1 text-sm rounded-full text-white bg-gray-400">Танин мэдэхүй</span>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8 mb-6 border border-gray-100">
+                
+                <!-- Reading Passage (if applicable) -->
+                <div id="reading-passage-container" class="hidden mb-6 p-5 bg-yellow-50 border-l-4 border-yellow-400 rounded text-gray-800 text-sm md:text-base leading-relaxed">
+                    <h3 class="font-bold mb-2">Read the following passage and answer the questions.</h3>
+                    <div id="reading-passage-text"></div>
+                </div>
+
+                <!-- Question Text -->
+                <h3 id="question-text" class="text-xl md:text-2xl font-bold mb-6 text-gray-800 leading-snug">Question text goes here?</h3>
+
+                <!-- Options -->
+                <div id="options-container" class="space-y-3">
+                    <!-- Buttons generated by JS -->
+                </div>
+
+                <!-- Explanation Box -->
+                <div id="explanation-container" class="hidden mt-6 p-4 rounded-xl border border-gray-200 bg-gray-50 fade-in">
+                    <div class="flex items-start gap-3">
+                        <div id="explanation-icon" class="mt-1"></div>
+                        <div>
+                            <h4 id="explanation-title" class="font-bold text-lg mb-1">Result</h4>
+                            <p id="explanation-text" class="text-gray-700"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Next Button -->
+            <div class="flex justify-end">
+                <button id="next-btn" onclick="nextQuestion()" disabled class="bg-gray-300 text-gray-500 font-bold py-3 px-8 rounded-xl cursor-not-allowed transition-all flex items-center gap-2">
+                    Дараагийнх <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hidden bg-white rounded-2xl shadow-lg p-8 text-center fade-in">
+            <div class="mb-6">
+                <i class="fas fa-trophy text-6xl text-yellow-400 mb-4"></i>
+                <h2 class="text-3xl font-bold mb-2">Шалгалт дууслаа!</h2>
+                <p class="text-gray-600">Таны үзүүлсэн амжилт:</p>
+            </div>
+
+            <div class="flex justify-center items-center gap-8 mb-8">
+                <div class="text-center">
+                    <div class="text-5xl font-black text-primary mb-1" id="final-score">0/30</div>
+                    <div class="text-sm text-gray-500 font-semibold uppercase tracking-wider">Оноо</div>
+                </div>
+                <div class="w-px h-16 bg-gray-200"></div>
+                <div class="text-center">
+                    <div class="text-5xl font-black text-primary mb-1" id="final-percent">0%</div>
+                    <div class="text-sm text-gray-500 font-semibold uppercase tracking-wider">Гүйцэтгэл</div>
+                </div>
+            </div>
+
+            <div class="bg-gray-50 rounded-xl p-6 mb-8 text-left">
+                <h3 class="font-bold text-lg mb-4 border-b pb-2">Агуулгын задаргаа</h3>
+                <div id="category-stats" class="space-y-3">
+                    <!-- Stats generated by JS -->
+                </div>
+            </div>
+
+            <div class="p-4 rounded-lg mb-8" id="feedback-message">
+                <!-- Feedback message based on score -->
+            </div>
+
+            <button onclick="restartTest()" class="bg-gray-800 hover:bg-gray-900 text-white font-bold py-3 px-8 rounded-full shadow transition-all">
+                <i class="fas fa-redo mr-2"></i> Дахин эхлэх
+            </button>
+        </div>
+
+    </main>
+
+    <!-- Data & Logic -->
+    <script>
+        const readingPassage = `
+        <strong>The Future of Work: Remote vs. Office</strong><br><br>
+        In recent years, the debate over whether employees should work from home or return to the office has intensified. Advocates of remote work argue that it eliminates commuting time, reducing stress and carbon emissions. It also allows for a more flexible schedule, which can lead to a better work-life balance and increased productivity for tasks requiring deep concentration.<br><br>
+        However, critics point out significant drawbacks. Without physical proximity, building a cohesive team culture becomes challenging. Spontaneous brainstorming sessions, often sparked by casual conversations by the coffee machine, are difficult to replicate online. Furthermore, younger employees might miss out on crucial mentoring opportunities that occur naturally in an office environment. Ultimately, many companies are adopting a hybrid model, attempting to harness the benefits of both worlds.`;
+
+        // Blueprint constraints: 
+        // 1. Хэлний хэрэглээ (Grammar): ~11 questions (38%)
+        // 2. Үгийн сан (Vocabulary): ~10 questions (32%)
+        // 3. Харилцан яриа (Communication): ~3 questions (10%)
+        // 4. Уншиж ойлгох (Reading): ~6 questions (20%)
+        // Total: 30
+
+        const allQuestions = [
+            // --- ХЭЛНИЙ ХЭРЭГЛЭЭ (Grammar/Language Use) - 11 Questions ---
+            {
+                category: "Хэлний хэрэглээ", skill: "Сэргээн санах",
+                text: "By the time the firefighters arrived, the building _____ completely.",
+                options: ["has burned", "had burned", "was burning", "burns"],
+                correct: 1,
+                explanation: "Зөв хариулт: B (had burned). 'By the time + Past Simple' бүтэц нь өнгөрсөнд болсон хоёр үйлдлийн түрүүлж болсныг заах тул Past Perfect (had + V3) цагийг шаарддаг. Гал сөнөөгчдийг ирэхээс өмнө барилга шатчихсан байсан."
+            },
+            {
+                category: "Хэлний хэрэглээ", skill: "Ойлгох",
+                text: "If I _____ you were coming, I would have baked a cake.",
+                options: ["know", "knew", "had known", "have known"],
+                correct: 2,
+                explanation: "Зөв хариулт: C (had known). Энэ бол Third Conditional (3-р нөхцөлт өгүүлбэр). Өнгөрсөн цагт биелэгдээгүй нөхцөлийг заана. Бүтэц нь: If + Past Perfect, ... would have + V3."
+            },
+            {
+                category: "Хэлний хэрэглээ", skill: "Хэрэглэх",
+                text: "The new bridge, _____ was completed last month, connects the two cities.",
+                options: ["who", "which", "where", "whose"],
+                correct: 1,
+                explanation: "Зөв хариулт: B (which). Амьгүй зүйл (bridge) зааж байгаа бөгөөд 'which' нь хавсарга гишүүн өгүүлбэрийн (Non-defining relative clause) холбоос болж байна. 'That'-ийг таслалтай үед ашигладаггүй."
+            },
+            {
+                category: "Хэлний хэрэглээ", skill: "Ойлгох",
+                text: "She asked me where _____.",
+                options: ["did I live", "I lived", "do I live", "I live"],
+                correct: 1,
+                explanation: "Зөв хариулт: B (I lived). Дам хэллэг (Reported speech)-т асуултын бүтэц нь хүүрнэх өгүүлбэрийн дараалалтай (Subject + Verb) болж, цаг нь өнгөрсөн рүү шилждэг."
+            },
+            {
+                category: "Хэлний хэрэглээ", skill: "Сэргээн санах",
+                text: "I am really looking forward _____ you next week.",
+                options: ["to see", "seeing", "to seeing", "see"],
+                correct: 2,
+                explanation: "Зөв хариулт: C (to seeing). 'Look forward to' хэллэгийн араас үйл үг орохдоо үргэлж '-ing' (Gerund) хэлбэртэй ордог. Энд 'to' нь угтвар үг юм."
+            },
+            {
+                category: "Хэлний хэрэглээ", skill: "Задлан шинжлэх",
+                text: "Despite _____ a headache, he finished the report on time.",
+                options: ["he had", "having", "of having", "had"],
+                correct: 1,
+                explanation: "Зөв хариулт: B (having). 'Despite'-ийн араас нэр үг эсвэл үйл үгийн 'ing' (Gerund) хэлбэр ордог. 'Despite of' гэж бичдэггүй (In spite of гэдэг)."
+            },
+            {
+                category: "Хэлний хэрэглээ", skill: "Хэрэглэх",
+                text: "_____ Mount Everest is the highest mountain in the world.",
+                options: ["A", "An", "The", "(No article)"],
+                correct: 3,
+                explanation: "Зөв хариулт: D (No article). Дан ганц уулын нэр (Mount Everest)-ийн өмнө ялгац гишүүн (article) хэрэглэдэггүй. Харин уулсын нурууны нэр (The Alps) бол 'The' авна."
+            },
+            {
+                category: "Хэлний хэрэглээ", skill: "Ойлгох",
+                text: "You _____ wear a uniform at this school. It's completely optional.",
+                options: ["mustn't", "don't have to", "shouldn't", "can't"],
+                correct: 1,
+                explanation: "Зөв хариулт: B (don't have to). 'Optional' буюу сонголтоор гэсэн тул 'хийх шаардлагагүй' (don't have to) гэсэн утга тохирно. 'Mustn't' нь хориглосон утгатай."
+            },
+            {
+                category: "Хэлний хэрэглээ", skill: "Сэргээн санах",
+                text: "The painting was heavily damaged, so it _____ currently _____ restored by experts.",
+                options: ["is / being", "has / been", "was / being", "is / been"],
+                correct: 0,
+                explanation: "Зөв хариулт: A (is / being). 'currently' (одоогийн байдлаар) гэсэн үг байгаа тул Present Continuous-ийн Идэвхгүй хэв (Passive voice: is/are + being + V3) ашиглана."
+            },
+            {
+                category: "Хэлний хэрэглээ", skill: "Задлан шинжлэх",
+                text: "Scarcely _____ the house when it started to rain heavily.",
+                options: ["I had left", "did I leave", "had I left", "I left"],
+                correct: 2,
+                explanation: "Зөв хариулт: C (had I left). Inversion (Урвуулал). 'Scarcely', 'Hardly' зэрэг үгсээр эхэлсэн өгүүлбэрт туслах үйл үг эзэн биеийн урд ордог."
+            },
+            {
+                category: "Хэлний хэрэглээ", skill: "Хэрэглэх",
+                text: "Neither the manager nor the employees _____ aware of the new policy.",
+                options: ["is", "are", "was", "has"],
+                correct: 1,
+                explanation: "Зөв хариулт: B (are). 'Neither... nor...' бүтцийн үйл үг нь 'nor'-ийн ард байгаа эзэн биед (employees - олон тоо) захирагдаж хувирдаг."
+            },
+
+            // --- ҮГИЙН САН (Vocabulary) - 10 Questions ---
+            {
+                category: "Үгийн сан", skill: "Сэргээн санах",
+                text: "Choose the correct synonym for 'CRUCIAL'.",
+                options: ["Optional", "Essential", "Trivial", "Complex"],
+                correct: 1,
+                explanation: "Зөв хариулт: B (Essential). Crucial гэдэг нь маш чухал, шийдвэрлэх (important, essential) гэсэн утгатай."
+            },
+            {
+                category: "Үгийн сан", skill: "Ойлгох",
+                text: "If you don't understand the word, you should _____ it up in a dictionary.",
+                options: ["look", "bring", "make", "take"],
+                correct: 0,
+                explanation: "Зөв хариулт: A (look). 'Look up' гэдэг нь толь бичиг, лавлах зэргээс мэдээлэл хайх гэсэн утгатай хэлц үйл үг (Phrasal verb) юм."
+            },
+            {
+                category: "Үгийн сан", skill: "Хэрэглэх",
+                text: "The government has introduced new measures to _____ the economic crisis.",
+                options: ["overcome", "commit", "convince", "deceive"],
+                correct: 0,
+                explanation: "Зөв хариулт: A (overcome). Эдийн засгийн хямралыг 'давах, туулах' гэсэн утга тохирох тул overcome зөв."
+            },
+            {
+                category: "Үгийн сан", skill: "Задлан шинжлэх",
+                text: "His explanation was so _____ that no one could understand what happened.",
+                options: ["lucid", "transparent", "ambiguous", "evident"],
+                correct: 2,
+                explanation: "Зөв хариулт: C (ambiguous). 'no one could understand' буюу хэн ч ойлгосонгүй гэсэн байгаа тул утга нь бүрхэг, хоёррдмол (ambiguous) байсан гэсэн үг. Бусад сонголтууд тодорхой гэсэн утгатай."
+            },
+            {
+                category: "Үгийн сан", skill: "Ойлгох",
+                text: "My grandfather has a wealth of _____ experience in farming.",
+                options: ["practice", "practical", "practically", "practitioner"],
+                correct: 1,
+                explanation: "Зөв хариулт: B (practical). 'Experience' (нэр үг)-ийг тодотгох тэмдэг нэр шаардлагатай. Practical experience (бодит/практик туршлага) гэж хэрэглэдэг."
+            },
+            {
+                category: "Үгийн сан", skill: "Сэргээн санах",
+                text: "Choose the correct antonym for 'TEMPORARY'.",
+                options: ["Momentary", "Permanent", "Contemporary", "Brief"],
+                correct: 1,
+                explanation: "Зөв хариулт: B (Permanent). Temporary нь 'түр зуурын', харин эсрэг утга болох Permanent нь 'байнгын, тогтмол' гэсэн утгатай."
+            },
+            {
+                category: "Үгийн сан", skill: "Хэрэглэх",
+                text: "It's hard to _____ a living as an artist when you are just starting out.",
+                options: ["do", "earn", "make", "gain"],
+                correct: 2,
+                explanation: "Зөв хариулт: C (make). 'Make a living' нь хоолоо олж идэх, амьдралаа залгуулах гэсэн утгатай тогтмол хэлц (collocation) юм."
+            },
+            {
+                category: "Үгийн сан", skill: "Ойлгох",
+                text: "The new medicine has no serious side _____.",
+                options: ["affects", "effects", "impacts", "results"],
+                correct: 1,
+                explanation: "Зөв хариулт: B (effects). 'Side effects' (гаж нөлөө) гэж хэрэглэнэ. Effect (нэр үг - үр дагавар, нөлөө), Affect (үйл үг - нөлөөлөх)."
+            },
+            {
+                category: "Үгийн сан", skill: "Задлан шинжлэх",
+                text: "She was completely _____ in the book and didn't hear the phone ring.",
+                options: ["absorbed", "attached", "distracted", "dedicated"],
+                correct: 0,
+                explanation: "Зөв хариулт: A (absorbed). 'Absorbed in' нь ямар нэгэн зүйлд гүн автах, улайрах гэсэн утга илэрхийлнэ."
+            },
+            {
+                category: "Үгийн сан", skill: "Сэргээн санах",
+                text: "To 'spill the beans' means to:",
+                options: ["Drop food", "Reveal a secret", "Cook a meal", "Start an argument"],
+                correct: 1,
+                explanation: "Зөв хариулт: B (Reveal a secret). Энэ нь 'нууц задлах, нууц хэлэх' гэсэн утгатай түгээмэл идиом юм."
+            },
+
+            // --- ХАРИЛЦАН ЯРИА (Communication) - 3 Questions ---
+            {
+                category: "Харилцан яриа", skill: "Хэрэглэх",
+                text: "John: 'I’m so sorry for losing your favorite pen.'<br>Mary: '________'",
+                options: ["You're welcome.", "It doesn't matter. I have another one.", "Yes, please.", "I couldn't agree more."],
+                correct: 1,
+                explanation: "Зөв хариулт: B. Хүн уучлал гуйхад 'Зүгээр дээ, надад өөр байгаа' гэж хариулах нь хамгийн тохиромжтой харилцан яриа болно."
+            },
+            {
+                category: "Харилцан яриа", skill: "Ойлгох",
+                text: "A tourist: 'Excuse me, could you tell me where the nearest bank is?'<br>Local: '________'",
+                options: ["I don't need a bank.", "Yes, I could.", "Go straight and turn left at the next corner.", "The bank opens at 9 AM."],
+                correct: 2,
+                explanation: "Зөв хариулт: C. Хаана байгааг (where) асууж чиглэл заалгахыг хүссэн тул зүг чиг заасан хариулт (Go straight...) сонгоно."
+            },
+            {
+                category: "Харилцан яриа", skill: "Ойлгох",
+                text: "Alice: 'I think studying abroad broadens your mind.'<br>Bob: '________ It helps you understand different cultures.'",
+                options: ["Absolutely.", "I doubt it.", "Not at all.", "You must be joking."],
+                correct: 0,
+                explanation: "Зөв хариулт: A (Absolutely). Bob-ийн дараагийн өгүүлбэр (өөр соёлыг ойлгоход тусалдаг) нь Alice-тэй санал нийлж байгааг илтгэж байна."
+            },
+
+            // --- УНШИЖ ОЙЛГОХ (Reading Comprehension) - 6 Questions ---
+            {
+                category: "Уншиж ойлгох", skill: "Ойлгох",
+                passage: readingPassage,
+                text: "What is the primary topic discussed in the passage?",
+                options: ["The decrease in global carbon emissions", "How to build team culture online", "The advantages and disadvantages of remote work", "Mentoring young employees in the office"],
+                correct: 2,
+                explanation: "Зөв хариулт: C. Эхний өгүүлбэрт зайнаас ажиллах болон оффист ажиллах тухай мэтгэлцээнийг дурдсан бөгөөд цааш хоёр талын сайн, муу талыг тайлбарласан."
+            },
+            {
+                category: "Уншиж ойлгох", skill: "Сэргээн санах",
+                passage: readingPassage,
+                text: "According to the passage, which of the following is NOT mentioned as a benefit of remote work?",
+                options: ["Higher salary", "Reduced commuting time", "Better work-life balance", "Lower carbon emissions"],
+                correct: 0,
+                explanation: "Зөв хариулт: A. Эх бичвэрт цалин нэмэгдэх (higher salary) тухай дурдагдаагүй. Бусад 3-ийг эхний догол мөрөнд дурдсан."
+            },
+            {
+                category: "Уншиж ойлгох", skill: "Ойлгох",
+                passage: readingPassage,
+                text: "The word 'cohesive' in the second paragraph is closest in meaning to:",
+                options: ["Competitive", "United", "Profitable", "Distant"],
+                correct: 1,
+                explanation: "Зөв хариулт: B (United). 'Cohesive team culture' гэдэг нь хоорондоо нягт холбоотой, нэгдмэл багийн соёл гэсэн утгатай."
+            },
+            {
+                category: "Уншиж ойлгох", skill: "Задлан шинжлэх",
+                passage: readingPassage,
+                text: "Why does the author mention 'the coffee machine'?",
+                options: ["To show that remote workers drink less coffee", "To highlight a place where spontaneous ideas often arise", "To criticize companies that don't provide free coffee", "To prove that office work is stressful"],
+                correct: 1,
+                explanation: "Зөв хариулт: B. Кофений машин орчимд энгийн яриа өрнөж, түүнээс гэнэтийн шинэ санаа (spontaneous brainstorming) төрдөг гэдгийг онцлохын тулд дурдсан."
+            },
+            {
+                category: "Уншиж ойлгох", skill: "Хэрэглэх",
+                passage: readingPassage,
+                text: "What problem do younger employees face with remote work, according to the text?",
+                options: ["They lack the technology to work from home.", "They cannot concentrate on deep tasks.", "They miss out on natural mentoring opportunities.", "They work too many hours and lose work-life balance."],
+                correct: 2,
+                explanation: "Зөв хариулт: C. 2-р догол мөрөнд 'younger employees might miss out on crucial mentoring opportunities' буюу туршлагатай хүнээс суралцах боломжоо алддаг гэсэн байна."
+            },
+            {
+                category: "Уншиж ойлгох", skill: "Ойлгох",
+                passage: readingPassage,
+                text: "What is the 'hybrid model' mentioned at the end of the text?",
+                options: ["Working entirely from home", "A mix of remote work and office work", "Replacing human workers with AI", "Working longer hours in the office"],
+                correct: 1,
+                explanation: "Зөв хариулт: B. Hybrid model (Холимог загвар) нь 'harness the benefits of both worlds' буюу хоёр талын давуу талыг ашиглах зорилгоор зайнаас болон оффисоос хослуулан ажиллахыг хэлж байна."
+            }
+        ];
+
+        // State variables
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let hasAnswered = false;
+        let categoryScores = {
+            "Хэлний хэрэглээ": { correct: 0, total: 11 },
+            "Үгийн сан": { correct: 0, total: 10 },
+            "Харилцан яриа": { correct: 0, total: 3 },
+            "Уншиж ойлгох": { correct: 0, total: 6 }
+        };
+
+        // DOM Elements
+        const screens = {
+            start: document.getElementById('start-screen'),
+            quiz: document.getElementById('quiz-screen'),
+            result: document.getElementById('result-screen')
+        };
+        const elements = {
+            progressContainer: document.getElementById('progress-container'),
+            progressBarBg: document.getElementById('progress-bar-bg'),
+            progressBar: document.getElementById('progress-bar'),
+            currentQNum: document.getElementById('current-q-num'),
+            categoryBadge: document.getElementById('category-badge'),
+            difficultyBadge: document.getElementById('difficulty-badge'),
+            readingContainer: document.getElementById('reading-passage-container'),
+            readingText: document.getElementById('reading-passage-text'),
+            questionText: document.getElementById('question-text'),
+            optionsContainer: document.getElementById('options-container'),
+            explanationContainer: document.getElementById('explanation-container'),
+            explanationIcon: document.getElementById('explanation-icon'),
+            explanationTitle: document.getElementById('explanation-title'),
+            explanationText: document.getElementById('explanation-text'),
+            nextBtn: document.getElementById('next-btn')
+        };
+
+        const categoryColors = {
+            "Хэлний хэрэглээ": "bg-blue-100 text-blue-800",
+            "Үгийн сан": "bg-green-100 text-green-800",
+            "Харилцан яриа": "bg-yellow-100 text-yellow-800",
+            "Уншиж ойлгох": "bg-purple-100 text-purple-800"
+        };
+
+        function startTest() {
+            screens.start.classList.add('hidden');
+            screens.quiz.classList.remove('hidden');
+            elements.progressContainer.classList.remove('hidden');
+            elements.progressBarBg.classList.remove('hidden');
+            
+            // Randomize order of questions while keeping category integrity or just shuffle all.
+            // For exam simulation, straight through is fine, but shuffling options inside is better.
+            
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            hasAnswered = false;
+            const q = allQuestions[currentQuestionIndex];
+            
+            // Update Progress
+            elements.currentQNum.textContent = currentQuestionIndex + 1;
+            elements.progressBar.style.width = `${((currentQuestionIndex) / allQuestions.length) * 100}%`;
+
+            // Reset UI
+            elements.explanationContainer.classList.add('hidden');
+            elements.nextBtn.disabled = true;
+            elements.nextBtn.classList.add('bg-gray-300', 'text-gray-500', 'cursor-not-allowed');
+            elements.nextBtn.classList.remove('bg-primary', 'text-white', 'hover:bg-secondary');
+
+            // Set Badges
+            elements.categoryBadge.className = `px-3 py-1 text-sm font-semibold rounded-full ${categoryColors[q.category]}`;
+            elements.categoryBadge.textContent = q.category;
+            elements.difficultyBadge.textContent = q.skill;
+
+            // Set Reading Passage if exists
+            if (q.passage) {
+                elements.readingContainer.classList.remove('hidden');
+                elements.readingText.innerHTML = q.passage;
+            } else {
+                elements.readingContainer.classList.add('hidden');
+            }
+
+            // Set Question Text
+            elements.questionText.innerHTML = `${currentQuestionIndex + 1}. ${q.text}`;
+
+            // Generate Options
+            elements.optionsContainer.innerHTML = '';
+            const labels = ['A', 'B', 'C', 'D'];
+            
+            q.options.forEach((optText, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn w-full text-left p-4 rounded-xl border-2 border-gray-200 hover:border-blue-400 bg-white font-medium flex items-center gap-3 transition-colors';
+                btn.onclick = () => selectOption(index, btn);
+                btn.innerHTML = `
+                    <span class="w-8 h-8 rounded bg-gray-100 text-gray-600 flex items-center justify-center font-bold flex-shrink-0">${labels[index]}</span>
+                    <span>${optText}</span>
+                `;
+                elements.optionsContainer.appendChild(btn);
+            });
+        }
+
+        function selectOption(selectedIndex, selectedBtn) {
+            if (hasAnswered) return;
+            hasAnswered = true;
+
+            const q = allQuestions[currentQuestionIndex];
+            const isCorrect = selectedIndex === q.correct;
+            const btns = elements.optionsContainer.children;
+
+            // Update stats
+            if (isCorrect) {
+                score++;
+                categoryScores[q.category].correct++;
+            }
+
+            // Reveal correct/incorrect UI
+            for (let i = 0; i < btns.length; i++) {
+                btns[i].disabled = true;
+                const letterBadge = btns[i].querySelector('span');
+
+                if (i === q.correct) {
+                    btns[i].classList.replace('border-gray-200', 'border-correct');
+                    btns[i].classList.add('bg-green-50');
+                    letterBadge.classList.replace('bg-gray-100', 'bg-correct');
+                    letterBadge.classList.replace('text-gray-600', 'text-white');
+                } else if (i === selectedIndex && !isCorrect) {
+                    btns[i].classList.replace('border-gray-200', 'border-incorrect');
+                    btns[i].classList.add('bg-red-50');
+                    letterBadge.classList.replace('bg-gray-100', 'bg-incorrect');
+                    letterBadge.classList.replace('text-gray-600', 'text-white');
+                } else {
+                    btns[i].classList.add('opacity-50');
+                }
+            }
+
+            // Show Explanation
+            elements.explanationContainer.classList.remove('hidden');
+            if (isCorrect) {
+                elements.explanationContainer.className = 'mt-6 p-4 rounded-xl border border-green-200 bg-green-50 fade-in';
+                elements.explanationIcon.innerHTML = '<i class="fas fa-check-circle text-2xl text-correct"></i>';
+                elements.explanationTitle.textContent = 'Зөв байна!';
+                elements.explanationTitle.className = 'font-bold text-lg mb-1 text-correct';
+            } else {
+                elements.explanationContainer.className = 'mt-6 p-4 rounded-xl border border-red-200 bg-red-50 fade-in';
+                elements.explanationIcon.innerHTML = '<i class="fas fa-times-circle text-2xl text-incorrect"></i>';
+                elements.explanationTitle.textContent = 'Буруу байна.';
+                elements.explanationTitle.className = 'font-bold text-lg mb-1 text-incorrect';
+            }
+            elements.explanationText.innerHTML = q.explanation;
+
+            // Enable Next button
+            elements.nextBtn.disabled = false;
+            elements.nextBtn.classList.remove('bg-gray-300', 'text-gray-500', 'cursor-not-allowed');
+            elements.nextBtn.classList.add('bg-primary', 'text-white', 'hover:bg-secondary');
+            
+            // Change button text if last question
+            if (currentQuestionIndex === allQuestions.length - 1) {
+                elements.nextBtn.innerHTML = 'Үр дүн харах <i class="fas fa-flag-checkered"></i>';
+            }
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < allQuestions.length - 1) {
+                currentQuestionIndex++;
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            screens.quiz.classList.add('hidden');
+            screens.result.classList.remove('hidden');
+            elements.progressContainer.classList.add('hidden');
+            elements.progressBar.style.width = '100%';
+
+            const percent = Math.round((score / allQuestions.length) * 100);
+            
+            document.getElementById('final-score').textContent = `${score}/${allQuestions.length}`;
+            document.getElementById('final-percent').textContent = `${percent}%`;
+
+            // Feedback Message
+            const feedbackEl = document.getElementById('feedback-message');
+            if (percent >= 85) {
+                feedbackEl.className = 'p-4 rounded-lg mb-8 bg-green-100 text-green-800 border border-green-200';
+                feedbackEl.innerHTML = '<i class="fas fa-star mr-2"></i> <strong>Маш сайн!</strong> Таны англи хэлний мэдлэг ЭЕШ-д өндөр оноо авахуйц сайн түвшинд байна.';
+            } else if (percent >= 60) {
+                feedbackEl.className = 'p-4 rounded-lg mb-8 bg-yellow-100 text-yellow-800 border border-yellow-200';
+                feedbackEl.innerHTML = '<i class="fas fa-thumbs-up mr-2"></i> <strong>Сайн байна!</strong> Гэхдээ зарим дүрмийн болон үгийн сангийн алдаан дээрээ анхаарч давтах хэрэгтэй.';
+            } else {
+                feedbackEl.className = 'p-4 rounded-lg mb-8 bg-red-100 text-red-800 border border-red-200';
+                feedbackEl.innerHTML = '<i class="fas fa-exclamation-triangle mr-2"></i> <strong>Давтах шаардлагатай!</strong> Суурь дүрэм болон үгийн сангаа сайтар давтаж, дахин оролдоод үзээрэй.';
+            }
+
+            // Category Breakdown
+            const statsContainer = document.getElementById('category-stats');
+            statsContainer.innerHTML = '';
+            
+            for (const [cat, data] of Object.entries(categoryScores)) {
+                const catPercent = Math.round((data.correct / data.total) * 100) || 0;
+                let colorClass = 'bg-gray-200';
+                if (catPercent >= 80) colorClass = 'bg-green-500';
+                else if (catPercent >= 50) colorClass = 'bg-yellow-400';
+                else colorClass = 'bg-red-500';
+
+                statsContainer.innerHTML += `
+                    <div>
+                        <div class="flex justify-between text-sm mb-1">
+                            <span class="font-semibold text-gray-700">${cat}</span>
+                            <span class="text-gray-600">${data.correct}/${data.total} (${catPercent}%)</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="${colorClass} h-2 rounded-full" style="width: ${catPercent}%"></div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function restartTest() {
+            currentQuestionIndex = 0;
+            score = 0;
+            for (let cat in categoryScores) {
+                categoryScores[cat].correct = 0;
+            }
+            screens.result.classList.add('hidden');
+            startTest();
+        }
+    </script>
+</body>
+</html>
